@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+*.spec.bak
+.hellowork_seen_ids.json

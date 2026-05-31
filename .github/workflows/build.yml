@@ -1,0 +1,79 @@
+name: macOS App ビルド
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 をセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 依存パッケージをインストール
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: .app をビルド
+        run: |
+          pyinstaller "ハローワーク求人情報収集ツール_Mac.spec" --noconfirm
+
+      - name: .app を ZIP 圧縮
+        run: |
+          cd dist
+          zip -r "ハローワーク求人情報収集ツール_Mac.zip" "ハローワーク求人情報収集ツール.app"
+
+      - name: ビルド成功確認
+        run: |
+          if [ -f "dist/ハローワーク求人情報収集ツール_Mac.zip" ]; then
+            SIZE=$(du -sh "dist/ハローワーク求人情報収集ツール_Mac.zip" | cut -f1)
+            echo "Build succeeded: $SIZE"
+          else
+            echo "ZIP not found"
+            exit 1
+          fi
+
+      - name: ZIP をアーティファクトとしてアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: HelloWorkJobScraper_Mac
+          path: dist/ハローワーク求人情報収集ツール_Mac.zip
+          retention-days: 30
+
+      - name: ZIP をリリースに添付（タグ付きプッシュ時のみ）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ハローワーク求人情報収集ツール_Mac.zip
+          name: ${{ github.ref_name }}
+          body: |
+            ## ハローワーク求人情報収集ツール (Mac版) ${{ github.ref_name }}
+
+            ### 新機能 (v1.1.0〜)
+            - **差分モード**: 「新規求人のみ取得する」チェックボックスをONにすると、前回収集済みの求人をスキップして新規のみ取得します
+            - **履歴クリア**: 収集済み履歴をリセットできます
+            - 差分エクスポート時はファイル名に `_差分` が付きます
+
+            ### ダウンロード方法
+            下の **Assets** から `ハローワーク求人情報収集ツール_Mac.zip` をダウンロードしてください。
+            ZIP を解凍すると `ハローワーク求人情報収集ツール.app` が入っています。
+
+            ### 起動時の注意
+            初回起動時に「開発元を確認できません」と表示された場合:
+            1. Finder でアプリを右クリック
+            2. 「開く」を選択
+            3. 確認ダイアログで「開く」をクリック
