@@ -1,10 +1,16 @@
 # -*- mode: python ; coding: utf-8 -*-
+import certifi
+import os
+
+CA_BUNDLE = certifi.where()
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[
+        (CA_BUNDLE, 'certifi'),
+    ],
     hiddenimports=[
         'lxml',
         'lxml._elementpath',
@@ -15,6 +21,10 @@ a = Analysis(
         'requests.auth',
         'requests.cookies',
         'requests.exceptions',
+        'requests.packages.urllib3',
+        'urllib3',
+        'urllib3.util.retry',
+        'certifi',
         'openpyxl',
         'openpyxl.styles',
         'openpyxl.utils',
@@ -61,8 +71,8 @@ app = BUNDLE(
     icon=None,
     bundle_identifier='com.hellowork.jobscraper',
     info_plist={
-        'CFBundleShortVersionString': '1.1.0',
-        'CFBundleVersion': '1.1.0',
+        'CFBundleShortVersionString': '1.2.0',
+        'CFBundleVersion': '1.2.0',
         'NSHighResolutionCapable': True,
         'LSBackgroundOnly': False,
         'CFBundleName': 'ハローワーク求人情報収集ツール',
