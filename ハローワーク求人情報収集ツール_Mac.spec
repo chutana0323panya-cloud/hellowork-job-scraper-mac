@@ -36,26 +36,29 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'numpy', 'pandas', 'scipy', 'matplotlib', 'PIL', 'Pillow',
+        'PyQt5', 'PyQt6', 'PySide2', 'PySide6',
+        'wx', 'gi', 'gtk',
+        'IPython', 'jupyter',
+        'test', 'unittest',
+    ],
     noarchive=False,
 )
 
 pyz = PYZ(a.pure)
 
+# onedir mode: macOS .app には onedir が必須（onefile は macOS セキュリティと非互換）
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
     [],
+    exclude_binaries=True,
     name='HelloWorkJobScraper',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
-    upx_exclude=[],
-    runtime_tmpdir=None,
+    upx=False,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -65,8 +68,19 @@ exe = EXE(
     icon=None,
 )
 
-app = BUNDLE(
+coll = COLLECT(
     exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name='HelloWorkJobScraper',
+)
+
+app = BUNDLE(
+    coll,
     name='ハローワーク求人情報収集ツール.app',
     icon=None,
     bundle_identifier='com.hellowork.jobscraper',
@@ -77,5 +91,8 @@ app = BUNDLE(
         'LSBackgroundOnly': False,
         'CFBundleName': 'ハローワーク求人情報収集ツール',
         'CFBundleDisplayName': 'ハローワーク求人情報収集ツール',
+        'LSEnvironment': {
+            'LANG': 'ja_JP.UTF-8',
+        },
     },
 )
